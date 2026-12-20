@@ -1,0 +1,41 @@
+---
+- name: Create lvm and mount filesystem
+  hosts: prod
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create a physical volumes #
+      community.general.lvm_pv:
+        device: /dev/sdb
+        force: yes
+        state: present
+    - name: Create a volume group #create volume group anivsg using the physical volumes /dev/sdb and /dev/sdc
+      community.general.lvg:
+        vg: ansivg
+        pvs:
+          - /dev/sdb
+        pesize: 32 #this tells the PE size is 32MB
+    - name: Create a logical volume #create a logical volume ansilv of size 512MB in the volume group ansivg
+      community.general.lvol:
+        vg: ansivg
+        lv: ansilv
+        size: 512 #this is in MB
+        state: present
+    - name: Create a filesystem #create filesystem of type xfs on the logical volume /dev/ansivg/ansilv
+      community.general.filesystem:
+        fstype: xfs
+        dev: /dev/ansivg/ansilv
+    - name: Create a mount if it does not exists. Do this before attempts to mount.
+      ansible.builtin.file:
+        path: /ansimount
+        state: directory
+        mode: "0755"
+    - name: Mount the filesystem
+      ansible.posix.mount:
+        path: /ansimount
+        src: /dev/ansivg/ansilv
+        fstype: xfs
+        opts: defaults
+        state: mounted
+... 
+#End of the play 

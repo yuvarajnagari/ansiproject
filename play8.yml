@@ -1,0 +1,15 @@
+---
+- name: play to copy a file content using lineinfile module
+  hosts: prod
+  gather_facts: false
+  become: true
+  remote_user: ansible
+  become_user: root
+  tasks:
+    - name: Create a file with content using lineinfile module
+      ansible.builtin.lineinfile:
+        path: /etc/yuva.txt
+        line: " the lineinfile was create a module"
+        create: true
+...
+# End of the file 

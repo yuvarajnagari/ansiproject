@@ -1,0 +1,16 @@
+---
+- name: My First Playbook
+  hosts: all
+  become: true
+  gather_facts: false
+  become_user: root
+  tasks:
+    - name: Create User
+      ansible.builtin.user:
+        name: retro-yuva-user
+        password: '$6$0X.Agyl746kQmQ7B$oNT.1IEFHaFICnSL9fsp2B/Cc8vLhTZIqcJLuN6jAbmXm6b2wufJA7FeO/EOyJ.Y6WfknuD1Zb82GfzGrupKQ.' # in server use this command = openssl password -6  ,it will generate the encrypted password.
+        comment: "This is service account for sap Admin"
+        state: present
+        # state: absent
+...
+#End of the play

@@ -1,0 +1,28 @@
+---
+- name: Create a file,directory and soft link and hardlink 
+  hosts: prod
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create a file
+      file:
+        path: /tmp/yuvafile.txt 
+        state: touch
+        mode: "0644"
+    - name: Create a directory
+      ansible.builtin.file:
+        path: /tmp/yuva-dir 
+        state: directory
+        mode: "0755"
+    - name: Create hard link to /etc/passwd
+      ansible.builtin.file:
+        src: /etc/passwd
+        path: /tmp/passwd-hardlink
+        state: hard
+    - name: Create soft link to above directory
+      ansible.builtin.file:
+        src: /tmp/yuva-dir 
+        path: /tmp/yuva-soft
+        state: link 
+... 
+# End of the play 
