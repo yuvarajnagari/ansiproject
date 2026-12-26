@@ -1,0 +1,19 @@
+---
+- name: AWX Email Notification Test
+  hosts: all
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check managed node connectivity
+      ansible.builtin.ping:
+
+    - name: Display success message
+      ansible.builtin.debug:
+        msg: "AWX job executed successfully!"
+
+    - name: Verify job execution
+      ansible.builtin.assert:
+        that:
+          - true
+        success_msg: "All tasks completed successfully!"

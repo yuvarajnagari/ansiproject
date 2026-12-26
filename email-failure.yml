@@ -1,0 +1,13 @@
+---
+- name: AWX Email Failure Test
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Successful task
+      ansible.builtin.debug:
+        msg: "Testing AWX failure notification"
+
+    - name: Intentionally fail the job
+      ansible.builtin.fail:
+        msg: "This is an intentional failure to test AWX email notifications."
