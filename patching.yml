@@ -1,0 +1,58 @@
+---
+- name: Linux Server Patch Assessment
+  hosts: servers
+  become: true
+  gather_facts: true
+  serial: 1
+
+  tasks:
+
+    - name: Display server information
+      ansible.builtin.debug:
+        msg:
+          - "Server IP: {{ inventory_hostname }}"
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "Architecture: {{ ansible_architecture }}"
+
+    - name: Check available package updates
+      ansible.builtin.dnf:
+        list: updates
+      register: available_updates
+
+    - name: Display available patch count
+      ansible.builtin.debug:
+        msg: "Available updates: {{ available_updates.results | length }}"
+
+    - name: Display available package details
+      ansible.builtin.debug:
+        var: available_updates.results
+
+    - name: Check if needs-restarting is available
+      ansible.builtin.command: which needs-restarting
+      register: needs_restarting_check
+      changed_when: false
+      failed_when: false
+
+    - name: Check reboot requirement
+      ansible.builtin.command: needs-restarting -r
+      register: reboot_status
+      changed_when: false
+      failed_when: reboot_status.rc not in [0, 1]
+      when: needs_restarting_check.rc == 0
+
+    - name: Display reboot requirement
+      ansible.builtin.debug:
+        msg: >-
+          {% if needs_restarting_check.rc != 0 %}
+          Reboot status unavailable: needs-restarting not installed.
+          {% elif reboot_status.rc == 1 %}
+          Reboot required.
+          {% else %}
+          Reboot not required.
+          {% endif %}
+
+    - name: Display patch assessment status
+      ansible.builtin.debug:
+        msg: "Patch assessment completed for {{ inventory_hostname }}"
