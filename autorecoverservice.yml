@@ -1,0 +1,32 @@
+---
+- name: Linux Service Auto Recovery
+  hosts: all
+  become: true
+  gather_facts: false
+
+  vars:
+    services:
+      - httpd
+      - crond
+      - firewalld
+
+  tasks:
+
+    - name: Check service status
+      ansible.builtin.command:
+        cmd: "systemctl is-active {{ item }}"
+      loop: "{{ services }}"
+      register: service_status
+      changed_when: false
+      failed_when: false
+
+    - name: Restart failed services
+      ansible.builtin.service:
+        name: "{{ item.item }}"
+        state: restarted
+      loop: "{{ service_status.results }}"
+      when: item.stdout | default('') != 'active'
+
+    - name: Recovery completed
+      ansible.builtin.debug:
+        msg: "Service recovery check completed."
