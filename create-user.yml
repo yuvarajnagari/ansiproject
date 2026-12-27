@@ -1,0 +1,45 @@
+---
+- name: Temporary User Provisioning
+  hosts: servers
+  become: true
+  gather_facts: true
+
+  vars_files:
+    - vars_files/user-details.yml
+
+  tasks:
+
+    - name: Validate username
+      ansible.builtin.assert:
+        that:
+          - username is match('^[a-z][a-z0-9_]{2,19}$')
+          - validity_days | int > 0
+          - validity_days | int <= 90
+        fail_msg: Invalid username or validity period.
+
+    - name: Create temporary Linux user
+      ansible.builtin.user:
+        name: "{{ username }}"
+        comment: "{{ full_name }}"
+        shell: "{{ user_shell }}"
+        create_home: true
+        state: present
+        expires: "{{ (ansible_date_time.epoch | int + (validity_days | int * 86400)) }}"
+
+    - name: Configure sudo access
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/{{ username }}"
+        content: "{{ username }} ALL=(ALL) NOPASSWD: ALL\n"
+        mode: '0440'
+        validate: '/usr/sbin/visudo -cf %s'
+      when: grant_sudo | bool
+
+    - name: Remove sudo access when disabled
+      ansible.builtin.file:
+        path: "/etc/sudoers.d/{{ username }}"
+        state: absent
+      when: not (grant_sudo | bool)
+
+    - name: Display user creation status
+      ansible.builtin.debug:
+        msg: "User {{ username }} created on {{ inventory_hostname }}"

@@ -1,0 +1,6 @@
+---
+username: developer01
+full_name: Developer Account
+validity_days: 7
+user_shell: /bin/bash
+grant_sudo: false
